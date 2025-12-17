@@ -8,6 +8,7 @@ from app.database import SessionLocal
 from app.models import Item
 from sqlalchemy.exc import IntegrityError
 import logging
+from app.models import Item, PriceHistory
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,12 @@ async def scrape_concurrent(max_pages=10):
                     source_url=source_url
                 )
                 db.add(item)
+                db.flush()  # ID almak için önemli
+                price_history = PriceHistory(
+                    price=price,
+                    item_id=item.id    
+                )
+                db.add(price_history)
                 collected_count += 1
                 
                 if collected_count % batch_size == 0:
